@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* ヘッダー */
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 2rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #111;
+        }
+
+        .profile-bio {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .social-links a {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .social-links a:hover {
+            color: #000;
+        }
+
+        /* カテゴリーフィルター */
+        .filter-section {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.25rem;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #666;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: #999;
+            color: #333;
+        }
+
+        .filter-btn.active {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+        }
+
+        /* グリッドレイアウト */
+        .gallery {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .work-item {
+            position: relative;
+            cursor: pointer;
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .work-item.hidden {
+            display: none;
+        }
+
+        .thumbnail-container {
+            position: relative;
+            width: 100%;
+            padding-top: 75%; /* 4:3 aspect ratio */
+            overflow: hidden;
+            border-radius: 8px;
+            background: #f5f5f5;
+        }
+
+        .thumbnail {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+            user-select: none;
+            -webkit-user-select: none;
+            pointer-events: none;
+        }
+
+        .work-item:hover .thumbnail {
+            transform: scale(1.05);
+        }
+
+        .work-info {
+            padding: 1rem 0;
+        }
+
+        .work-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #111;
+        }
+
+        .work-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.75rem;
+        }
+
+        .work-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #f0f0f0;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        /* いいねボタン */
+        .like-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.75rem;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            margin-left: auto;
+        }
+
+        .like-button:hover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .like-button.liked {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+            color: #fff;
+        }
+
+        .heart-icon {
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .like-button:active .heart-icon {
+            transform: scale(1.3);
+        }
+
+        .like-button.liked .heart-icon {
+            animation: heartBeat 0.3s;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* モーダル */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            animation: modalFadeIn 0.2s;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-select: none;
+            pointer-events: none;
+        }
+
+        .modal-info {
+            background: #fff;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            border-radius: 8px;
+            max-width: 600px;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-description {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .close-modal:hover {
+            background: #fff;
+        }
+
+        /* スライドナビゲーション */
+        .slide-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: none;
+        }
+
+        .slide-nav:hover {
+            background: #fff;
+        }
+
+        .slide-nav.prev {
+            left: 1rem;
+        }
+
+        .slide-nav.next {
+            right: 1rem;
+        }
+
+        .slide-nav.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide-indicator {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .slide-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transition: background 0.2s;
+        }
+
+        .slide-dot.active {
+            background: #fff;
+        }
+
+        /* ローディング */
+        .loading {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: #999;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f0f0f0;
+            border-top-color: #666;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 空の状態 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: #999;
+        }
+
+        /* 右クリック防止のカーソル */
+        img {
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .modal-content {
+                max-width: 95%;
+            }
+
+            .slide-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* フッター */
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #999;
+            font-size: 0.85rem;
+            border-top: 1px solid #e5e5e5;
+            margin-top: 4rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1 id="siteName">My Portfolio</h1>
+            <p class="profile-bio" id="profileBio">デザイナー / クリエイター</p>
+            <div class="social-links" id="socialLinks">
+                <!-- SNSリンクは管理画面から設定 -->
+            </div>
+        </div>
+    </header>
+
+    <div class="filter-section">
+        <div class="filter-buttons" id="filterButtons">
+            <button class="filter-btn active" data-category="all">All</button>
+        </div>
+    </div>
+
+    <div class="gallery" id="gallery">
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            <p>読み込み中...</p>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <button class="close-modal" onclick="closeModal()">×</button>
+        <button class="slide-nav prev" onclick="prevImage()">‹</button>
+        <button class="slide-nav next" onclick="nextImage()">›</button>
+        <div class="modal-content">
+            <img class="modal-image" id="modalImage" alt="">
+            <div class="slide-indicator" id="slideIndicator"></div>
+            <div class="modal-info">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <p class="modal-description" id="modalDescription"></p>
+                <div class="work-meta">
+                    <span class="category-tag" id="modalCategory"></span>
+                    <button class="like-button" id="modalLikeButton" onclick="toggleLike(event)">
+                        <span class="heart-icon">♡</span>
+                        <span class="like-count">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Portfolio. All rights reserved.</p>
+    </footer>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getFirestore, doc, getDoc, setDoc, increment } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        // Firebase設定（後で置き換えてください）
+        const firebaseConfig = {
+  apiKey: "AIzaSyAHOfAmrC8DvLAxJ4zAQk1NIPJlGiz3TPQ",
+  authDomain: "my-portfolio-70201.firebaseapp.com",
+  projectId: "my-portfolio-70201",
+  storageBucket: "my-portfolio-70201.firebasestorage.app",
+  messagingSenderId: "432479184193",
+  appId: "1:432479184193:web:6dc23a0c3d40408c0a2dc0"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // グローバル変数
+        let works = [];
+        let currentWorkId = null;
+        let currentImageIndex = 0;
+        let likedWorks = JSON.parse(localStorage.getItem('likedWorks') || '[]');
+
+        // データ読み込み
+        async function loadData() {
+            try {
+                const storedWorks = localStorage.getItem('portfolioWorks');
+                const storedProfile = localStorage.getItem('portfolioProfile');
+
+                if (storedWorks) {
+                    works = JSON.parse(storedWorks).filter(work => work.published);
+                }
+
+                if (storedProfile) {
+                    const profile = JSON.parse(storedProfile);
+                    document.getElementById('siteName').textContent = profile.name || 'My Portfolio';
+                    document.getElementById('profileBio').textContent = profile.bio || '';
+                    
+                    const socialLinksHTML = (profile.links || [])
+                        .map(link => `<a href="${link.url}" target="_blank" rel="noopener">${link.label}</a>`)
+                        .join('');
+                    document.getElementById('socialLinks').innerHTML = socialLinksHTML;
+                }
+
+                // いいね数を読み込み
+                for (let work of works) {
+                    const likeCount = await getLikeCount(work.id);
+                    work.likes = likeCount;
+                }
+
+                renderWorks();
+                renderFilterButtons();
+            } catch (error) {
+                console.error('データ読み込みエラー:', error);
+            }
+        }
+
+        // いいね数取得
+        async function getLikeCount(workId) {
+            try {
+                const docRef = doc(db, 'likes', workId);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    return docSnap.data().count || 0;
+                }
+                return 0;
+            } catch (error) {
+                console.error('いいね数取得エラー:', error);
+                return 0;
+            }
+        }
+
+        // いいね切り替え
+        window.toggleLike = async function(event) {
+            event.stopPropagation();
+            
+            if (!currentWorkId) return;
+
+            const isLiked = likedWorks.includes(currentWorkId);
+            const button = event.currentTarget;
+
+            try {
+                const docRef = doc(db, 'likes', currentWorkId);
+                
+                if (isLiked) {
+                    // いいね解除
+                    await setDoc(docRef, { count: increment(-1) }, { merge: true });
+                    likedWorks = likedWorks.filter(id => id !== currentWorkId);
+                    button.classList.remove('liked');
+                } else {
+                    // いいね追加
+                    await setDoc(docRef, { count: increment(1) }, { merge: true });
+                    likedWorks.push(currentWorkId);
+                    button.classList.add('liked');
+                }
+
+                localStorage.setItem('likedWorks', JSON.stringify(likedWorks));
+
+                // いいね数を更新
+                const newCount = await getLikeCount(currentWorkId);
+                const work = works.find(w => w.id === currentWorkId);
+                if (work) {
+                    work.likes = newCount;
+                }
+                button.querySelector('.like-count').textContent = newCount;
+
+                // ギャラリーのいいねボタンも更新
+                const galleryButton = document.querySelector(`.work-item[data-id="${currentWorkId}"] .like-button`);
+                if (galleryButton) {
+                    galleryButton.querySelector('.like-count').textContent = newCount;
+                    if (isLiked) {
+                        galleryButton.classList.remove('liked');
+                    } else {
+                        galleryButton.classList.add('liked');
+                    }
+                }
+            } catch (error) {
+                console.error('いいね更新エラー:', error);
+            }
+        };
+
+        // フィルターボタン生成
+        function renderFilterButtons() {
+            const categories = ['all', ...new Set(works.map(w => w.category))];
+            const buttonsHTML = categories.map(cat => 
+                `<button class="filter-btn ${cat === 'all' ? 'active' : ''}" data-category="${cat}">
+                    ${cat === 'all' ? 'All' : cat}
+                </button>`
+            ).join('');
+            
+            document.getElementById('filterButtons').innerHTML = buttonsHTML;
+
+            // フィルタークリック
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterWorks(this.dataset.category);
+                });
+            });
+        }
+
+        // フィルター
+        function filterWorks(category) {
+            document.querySelectorAll('.work-item').forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        }
+
+        // 作品表示
+        function renderWorks() {
+            const gallery = document.getElementById('gallery');
+            
+            if (works.length === 0) {
+                gallery.innerHTML = '<div class="empty-state"><p>作品がまだありません</p></div>';
+                return;
+            }
+
+            const worksHTML = works.map((work, index) => {
+                const isLiked = likedWorks.includes(work.id);
+                const thumbnail = work.images && work.images.length > 0 ? work.images[0].thumbnail : '';
+                
+                return `
+                    <div class="work-item" data-id="${work.id}" data-category="${work.category}" style="animation-delay: ${index * 0.05}s" onclick="openModal('${work.id}')">
+                        <div class="thumbnail-container">
+                            <img class="thumbnail" src="${thumbnail}" alt="${work.title}" loading="lazy">
+                        </div>
+                        <div class="work-info">
+                            <h3 class="work-title">${work.title}</h3>
+                            <p class="work-description">${work.description}</p>
+                            <div class="work-meta">
+                                <span class="category-tag">${work.category}</span>
+                                <button class="like-button ${isLiked ? 'liked' : ''}" onclick="toggleLikeFromGallery(event, '${work.id}')">
+                                    <span class="heart-icon">${isLiked ? '♥' : '♡'}</span>
+                                    <span class="like-count">${work.likes || 0}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            gallery.innerHTML = worksHTML;
+        }
+
+        // ギャラリーからのいいね
+        window.toggleLikeFromGallery = async function(event, workId) {
+            event.stopPropagation();
+            
+            const isLiked = likedWorks.includes(workId);
+            const button = event.currentTarget;
+
+            try {
+                const docRef = doc(db, 'likes', workId);
+                
+                if (isLiked) {
+                    await setDoc(docRef, { count: increment(-1) }, { merge: true });
+                    likedWorks = likedWorks.filter(id => id !== workId);
+                    button.classList.remove('liked');
+                    button.querySelector('.heart-icon').textContent = '♡';
+                } else {
+                    await setDoc(docRef, { count: increment(1) }, { merge: true });
+                    likedWorks.push(workId);
+                    button.classList.add('liked');
+                    button.querySelector('.heart-icon').textContent = '♥';
+                }
+
+                localStorage.setItem('likedWorks', JSON.stringify(likedWorks));
+
+                const newCount = await getLikeCount(workId);
+                const work = works.find(w => w.id === workId);
+                if (work) {
+                    work.likes = newCount;
+                }
+                button.querySelector('.like-count').textContent = newCount;
+            } catch (error) {
+                console.error('いいね更新エラー:', error);
+            }
+        };
+
+        // モーダル開く
+        window.openModal = function(workId) {
+            const work = works.find(w => w.id === workId);
+            if (!work) return;
+
+            currentWorkId = workId;
+            currentImageIndex = 0;
+
+            const modal = document.getElementById('modal');
+            const isLiked = likedWorks.includes(workId);
+
+            document.getElementById('modalTitle').textContent = work.title;
+            document.getElementById('modalDescription').textContent = work.description;
+            document.getElementById('modalCategory').textContent = work.category;
+
+            const likeButton = document.getElementById('modalLikeButton');
+            likeButton.className = `like-button ${isLiked ? 'liked' : ''}`;
+            likeButton.querySelector('.heart-icon').textContent = isLiked ? '♥' : '♡';
+            likeButton.querySelector('.like-count').textContent = work.likes || 0;
+
+            updateModalImage(work);
+            updateSlideControls(work);
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+
+        // モーダル閉じる
+        window.closeModal = function() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            currentWorkId = null;
+            currentImageIndex = 0;
+        };
+
+        // モーダル画像更新
+        function updateModalImage(work) {
+            if (!work.images || work.images.length === 0) return;
+            
+            const image = work.images[currentImageIndex];
+            document.getElementById('modalImage').src = image.full;
+
+            // インジケーター更新
+            const indicatorHTML = work.images.map((_, i) => 
+                `<div class="slide-dot ${i === currentImageIndex ? 'active' : ''}"></div>`
+            ).join('');
+            document.getElementById('slideIndicator').innerHTML = indicatorHTML;
+        }
+
+        // スライドコントロール更新
+        function updateSlideControls(work) {
+            const prevBtn = document.querySelector('.slide-nav.prev');
+            const nextBtn = document.querySelector('.slide-nav.next');
+            const indicator = document.getElementById('slideIndicator');
+
+            if (work.images && work.images.length > 1) {
+                prevBtn.classList.add('active');
+                nextBtn.classList.add('active');
+                indicator.style.display = 'flex';
+            } else {
+                prevBtn.classList.remove('active');
+                nextBtn.classList.remove('active');
+                indicator.style.display = 'none';
+            }
+        }
+
+        // 前の画像
+        window.prevImage = function() {
+            const work = works.find(w => w.id === currentWorkId);
+            if (!work || !work.images) return;
+
+            currentImageIndex = (currentImageIndex - 1 + work.images.length) % work.images.length;
+            updateModalImage(work);
+        };
+
+        // 次の画像
+        window.nextImage = function() {
+            const work = works.find(w => w.id === currentWorkId);
+            if (!work || !work.images) return;
+
+            currentImageIndex = (currentImageIndex + 1) % work.images.length;
+            updateModalImage(work);
+        };
+
+        // キーボード操作
+        document.addEventListener('keydown', function(e) {
+            if (!currentWorkId) return;
+
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowLeft') prevImage();
+            if (e.key === 'ArrowRight') nextImage();
+        });
+
+        // モーダル背景クリックで閉じる
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // 右クリック防止
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.tagName === 'IMG') {
+                e.preventDefault();
+            }
+        });
+
+        // ドラッグ防止
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.tagName === 'IMG') {
+                e.preventDefault();
+            }
+        });
+
+        // 初期化
+        loadData();
+    </script>
+</body>
+</html>
